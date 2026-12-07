@@ -160,6 +160,10 @@ def screenshot(pagine, altezza, uscite):
             open(f, 'w', encoding='utf-8').write(h)
             pg.goto('file://' + f)
             pg.wait_for_timeout(500)
+            # se i testi sono lunghi e la pagina trabocca, rimpicciolisce l'elenco finché tutto entra
+            pg.evaluate('''() => { const s = document.querySelector('.s'), l = document.querySelector('.list');
+              if (!s || !l) return; let k = 1;
+              for (let i = 0; i < 14 && s.scrollHeight > s.clientHeight + 1; i++) { k *= 0.95; l.style.zoom = k; } }''')
             pg.screenshot(path=out)
         b.close()
 
