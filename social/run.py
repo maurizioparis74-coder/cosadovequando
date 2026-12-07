@@ -16,6 +16,12 @@ ULTIMI = os.path.join(R, 'social', 'ultimi.json')
 
 
 def chiama(**param):
+    import re
+    u, k = os.environ['CODA_URL'].strip(), os.environ['CODA_KEY'].strip()
+    if not u.startswith('https://script.google.com/macros/s/'):
+        raise SystemExit(f'CODA_URL non sembra l\'indirizzo dello script (lunghezza {len(u)}, inizia con https: {u.startswith("https")})')
+    if not re.fullmatch(r'[0-9a-f]{32}', k):
+        raise SystemExit(f'CODA_KEY non ha il formato atteso (lunghezza {len(k)})')
     param['app'] = 'coda'
     param['k'] = os.environ['CODA_KEY'].strip()
     url = os.environ['CODA_URL'].strip() + '?' + urllib.parse.urlencode(param)
