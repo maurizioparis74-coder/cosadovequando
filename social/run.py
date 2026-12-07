@@ -45,6 +45,9 @@ def controlla():
     dati = chiama(azione='elenco')
     if not dati.get('ok'):
         print('Risposta dello script:', dati.get('errore'))
+        import re
+        k = os.environ['CODA_KEY'].strip()
+        print('Formato CODA_KEY atteso (32 caratteri esadecimali):', bool(re.fullmatch(r'[0-9a-f]{32}', k)), '- lunghezza', len(k))
     n = len(dati.get('voci', [])) if dati.get('ok') else 0
     print('Uscite da generare:', n)
     with open(os.environ.get('GITHUB_OUTPUT', '/dev/null'), 'a') as f:
