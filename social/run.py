@@ -17,8 +17,8 @@ ULTIMI = os.path.join(R, 'social', 'ultimi.json')
 
 def chiama(**param):
     param['app'] = 'coda'
-    param['k'] = os.environ['CODA_KEY']
-    url = os.environ['CODA_URL'] + '?' + urllib.parse.urlencode(param)
+    param['k'] = os.environ['CODA_KEY'].strip()
+    url = os.environ['CODA_URL'].strip() + '?' + urllib.parse.urlencode(param)
     with urllib.request.urlopen(url, timeout=60) as r:
         return json.loads(r.read().decode('utf-8'))
 
@@ -43,6 +43,8 @@ def genera():
 
 def controlla():
     dati = chiama(azione='elenco')
+    if not dati.get('ok'):
+        print('Risposta dello script:', dati.get('errore'))
     n = len(dati.get('voci', [])) if dati.get('ok') else 0
     print('Uscite da generare:', n)
     with open(os.environ.get('GITHUB_OUTPUT', '/dev/null'), 'a') as f:
