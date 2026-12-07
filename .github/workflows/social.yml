@@ -1,0 +1,53 @@
+name: Grafiche e reel automatici
+
+# Ogni 30 minuti controlla la «Coda pubblicazioni» del calendario: se ci sono uscite preparate da Haiku
+# senza grafica, crea PNG/JPG/MP4 in media/, li pubblica sul sito e avvisa lo script.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CODA_URL: ${{ secrets.CODA_URL }}
+      CODA_KEY: ${{ secrets.CODA_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Controlla la coda
+        id: coda
+        run: python3 social/run.py controlla
+      - uses: actions/setup-python@v5
+        if: steps.coda.outputs.lavoro == 'si'
+        with:
+          python-version: '3.12'
+      - name: Strumenti
+        if: steps.coda.outputs.lavoro == 'si'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
+          pip install -q playwright numpy
+          python -m playwright install --with-deps chromium
+      - name: Genera grafiche e reel
+        if: steps.coda.outputs.lavoro == 'si'
+        run: python social/run.py genera
+      - name: Pubblica sul sito
+        if: steps.coda.outputs.lavoro == 'si'
+        run: |
+          git config user.name "cosadovequando-bot"
+          git config user.email "info@cosadovequando.it"
+          git add media
+          git commit -m "Grafiche automatiche: $(cat social/ultimi.json)"
+          git push
+          sleep 90
+      - name: Avvisa lo script
+        if: steps.coda.outputs.lavoro == 'si'
+        run: python social/run.py conferma
