@@ -79,15 +79,16 @@ def html_post(g, storia=False):
                     f'<div class="d">{e(x.get("dettaglio"))}</div></div></div>' for x in g.get('eventi', [])[:4])
     n = len(g.get('eventi', []))
     extra = '.it{padding:15px 0}.it .t{font-size:42px}.it .d{font-size:31px}' if n >= 4 else ''
-    if storia:
-        extra += '.s{height:1920px;padding-bottom:600px}'
+    if storia:  # fascia libera al centro (dove Business Suite mette l'adesivo link), eventi sotto
+        extra += ('.s{height:1920px;padding-bottom:200px}.basso{position:absolute;left:72px;right:72px;top:1090px;'
+                  'display:flex;flex-direction:column}.basso .list{margin-top:0}.basso .foot{margin-top:18px;padding-top:18px}')
     css = CSS_POST + overlay(g.get('variante', 'C'), sfondo(g.get('sfondo')), storia) + extra
     return f'''<!doctype html><html lang="it"><head><meta charset="utf-8"><style>{css}</style></head><body><div class="s">
 <div class="top"><div style="display:flex;align-items:center"><span class="badge">{LOGO}</span><span class="wm">cosadove<span>quando</span></span></div><span class="chip">{e(g.get("chip"))}</span></div>
 <h1>{e(g.get("titolo"))}<br><em>{e(g.get("titolo_evidenza"))}</em></h1>
 <div class="sub">{e(g.get("sottotitolo"))}</div>
-<div class="list">{items}</div>
-<div class="foot"><div style="font-size:26px;color:#FFE1C7">{e(g.get("info"))}</div><div style="font-size:36px;font-weight:800;color:#F6C343">{e(g.get("cta"))}</div></div>
+{'<div class="basso">' if storia else ''}<div class="list">{items}</div>
+<div class="foot"><div style="font-size:26px;color:#FFE1C7">{e(g.get("info"))}</div><div style="font-size:36px;font-weight:800;color:#F6C343">{e(g.get("cta"))}</div></div>{'</div>' if storia else ''}
 </div></body></html>'''
 
 
@@ -254,10 +255,12 @@ def carosello_pagine(g, territorio):
 
 def carosello_storia(g, territorio):
     url = URL.get(territorio, URL['trentino'])
-    return cpage(_testa(g) + f'<h1>{e(g.get("titolo"))}<br><em>{e(g.get("titolo_evidenza"))}</em></h1><div class="hl">{_righe(g)}</div>'
-                 f'<div class="sub" style="margin-top:70px;font-size:46px;font-weight:800;color:#F6C343">Gli eventi nel post sulla pagina</div>'
-                 f'<div class="sub" style="font-size:38px">Tutti gli eventi su {url}</div>',
-                 g.get('rubrica', 'teatro'), 's cover', 1920, '.s{padding:150px 72px 600px}')
+    # fascia libera al centro per l'adesivo link: titolo sopra, righe sotto
+    return cpage(_testa(g) + f'<h1>{e(g.get("titolo"))}<br><em>{e(g.get("titolo_evidenza"))}</em></h1>'
+                 f'<div style="position:absolute;left:72px;right:72px;top:1090px"><div class="hl" style="margin-top:0">{_righe(g)}</div>'
+                 f'<div class="sub" style="margin-top:40px;font-size:46px;font-weight:800;color:#F6C343">Gli eventi nel post sulla pagina</div>'
+                 f'<div class="sub" style="font-size:38px">Tutti gli eventi su {url}</div></div>',
+                 g.get('rubrica', 'teatro'), 's cover', 1920, '.s{padding:150px 72px 200px}')
 
 
 # ---------------------------------------------------------------- rendering
