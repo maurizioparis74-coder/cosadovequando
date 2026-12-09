@@ -204,6 +204,12 @@ def _righe(g):
     return ''.join(f'<div>{pin(PIN.get(r.get("cat"), PIN["cultura"]), 34)}{e(r.get("testo"))}</div>' for r in g.get('righe', [])[:4])
 
 
+def _evid(x):
+    """Non ripete nel colore la parte già scritta nel titolo («Nelle valli nelle valli»)."""
+    t, v = (x.get("titolo") or "").lower(), (x.get("titolo_evidenza") or "").strip()
+    return "" if not v or v.lower() in t else v
+
+
 def carosello_pagine(g, territorio):
     url = URL.get(territorio, URL['trentino'])
     rub, chip = g.get('rubrica', 'teatro'), e(g.get('chip'))
@@ -235,7 +241,7 @@ def carosello_pagine(g, territorio):
                      f'<div class="d">{e(v.get("dettaglio"))}</div></div></div>' for v in voci)
         small = '.it{padding:18px 0}.it .t{font-size:40px}.it .d{font-size:30px}' if len(voci) >= 5 else ''
         P.append(cpage(f'<div class="top">{catl(x.get("cat"), x.get("etichetta"))}<span class="chip">{chip}</span></div>'
-                       f'<h1 style="font-size:84px">{e(x.get("titolo"))} <em>{e(x.get("titolo_evidenza"))}</em></h1><div class="list">{it}</div>'
+                       f'<h1 style="font-size:84px">{e(x.get("titolo"))} <em>{e(_evid(x))}</em></h1><div class="list">{it}</div>'
                        f'<div class="src">{e(x.get("info"))}</div>{foot(n, N)}', rub, extra=small))
         n += 1
     P.append(cpage(_testa(g) + f'<h1 style="font-size:104px">Tutti {e(g.get("cosa", "gli eventi"))}<br><em>sul sito</em></h1>'
