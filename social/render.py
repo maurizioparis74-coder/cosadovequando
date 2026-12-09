@@ -149,6 +149,111 @@ def reel_pagine(g, territorio):
     return pages
 
 
+
+# ---------------------------------------------------------------- carosello delle rubriche (copertina + evidenza + gruppi + finale)
+CSS_CAR = FONT + """*{box-sizing:border-box}body{margin:0;font-family:B,sans-serif;color:#2A1712}
+.s{width:1080px;height:1350px;background:#FFF4E6;display:flex;flex-direction:column;padding:64px 72px 56px;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between}
+.chip{font-size:30px;font-weight:700;background:#F6C343;border-radius:999px;padding:12px 28px;white-space:nowrap}
+.cat{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;color:#5C4A44;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:96px;font-weight:800;line-height:.98;letter-spacing:-.03em;margin:56px 0 0;color:#2A1712}
+h1 em{font-style:normal;color:#C8452A}
+.sub{font-size:38px;font-weight:500;color:#5C4A44;margin-top:20px;line-height:1.25}
+.facts{margin-top:48px;display:flex;flex-direction:column}
+.f{display:flex;gap:28px;padding:24px 0;border-top:2px solid #EBDCC8;font-size:42px;line-height:1.3}
+.f b{flex:none;width:190px;font-weight:700;color:#C8452A;font-size:30px;letter-spacing:.06em;text-transform:uppercase;padding-top:6px}
+.list{margin-top:44px;display:flex;flex-direction:column}
+.it{display:flex;gap:26px;padding:26px 0;border-top:2px solid #EBDCC8}
+.it svg{flex:none;margin-top:6px}
+.it .t{font-size:46px;font-weight:800;line-height:1.1}
+.it .d{font-size:34px;font-weight:500;color:#5C4A44;margin-top:8px;line-height:1.3}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:28px}
+.brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.brand span{color:#C8452A}.brand .logo{width:62px;height:53px}
+.n{font-size:26px;font-weight:700;color:#8C7A72}
+.src{font-size:28px;color:#8C7A72;margin-top:24px}
+.cover{background:#C8452A;color:#FFF4E6}
+.cover h1{color:#FFF4E6;font-size:140px;margin-top:80px}.cover h1 em{color:#F6C343}
+.cover .sub{color:#FFE1C7;font-size:42px}
+.badge{background:#FFF4E6;border-radius:28px;padding:16px 20px;display:inline-flex}.badge .logo{width:110px;height:94px}
+.wm{font-size:52px;font-weight:800;letter-spacing:-.03em;margin-left:22px}.wm span{color:#F6C343}
+.cover .chip{background:#F6C343;color:#2A1712}.cover .foot{color:#FFF4E6}.cover .n{color:#FFE1C7}
+.mid{margin:auto 0;position:relative}h1.big{font-size:116px;margin-top:0}.sub.big{font-size:46px}
+.hl{margin-top:56px;display:flex;flex-direction:column;gap:22px}
+.hl div{display:flex;align-items:center;gap:22px;font-size:40px;font-weight:700}
+"""
+TEMA = {'teatro': ('#1F4E8C', '#EEF3FA', '#D6E0EF', '#E3ECF8'), 'concerti': ('#5B3A9E', '#F4F0FA', '#E1D8F0', '#ECE4F8'),
+        'famiglie': ('#2C7A57', '#EEF6F1', '#D3E6DA', '#DDF0E4'), 'mercatini': ('#8E2338', '#FBF1EF', '#EED7D6', '#F8E1E1'),
+        'mostre': ('#B5762A', '#FBF4EA', '#EBDCC4', '#F3E3C8')}
+FRECCIA = '→'
+
+
+def cpage(body, rub, cls='s', alt=1350, extra=''):
+    c, bg, line, sub = TEMA.get(rub, TEMA['teatro'])
+    css = (CSS_CAR + f'.s{{background:{bg};height:{alt}px}}.cover{{background:{c}}}h1 em,.f b,.brand span{{color:{c}}}.cover h1 em{{color:#F6C343}}'
+           f'.f,.it{{border-top-color:{line}}}.cover .sub,.cover .n{{color:{sub}}}' + extra)
+    return f'<!doctype html><html lang="it"><head><meta charset="utf-8"><style>{css}</style></head><body><div class="{cls}">{body}</div></body></html>'
+
+
+def _testa(g):
+    return (f'<div class="top"><div style="display:flex;align-items:center"><span class="badge">{LOGO}</span>'
+            f'<span class="wm">cosadove<span>quando</span></span></div><span class="chip">{e(g.get("chip"))}</span></div>')
+
+
+def _righe(g):
+    return ''.join(f'<div>{pin(PIN.get(r.get("cat"), PIN["cultura"]), 34)}{e(r.get("testo"))}</div>' for r in g.get('righe', [])[:4])
+
+
+def carosello_pagine(g, territorio):
+    url = URL.get(territorio, URL['trentino'])
+    rub, chip = g.get('rubrica', 'teatro'), e(g.get('chip'))
+    sito = url.split('/')[-1]
+
+    def foot(n, N):
+        return f'<div class="foot"><div class="brand">{LOGO}<div>cosadove<span>quando</span>.it/{sito}</div></div><div class="n">{n}/{N}</div></div>'
+
+    def catl(k, l):
+        return f'<div class="cat">{pin(PIN.get(k, PIN["cultura"]), 26)}{e(l)}</div>'
+
+    ev, gr = g.get('evidenza'), g.get('gruppi', [])[:4]
+    N = 2 + (1 if ev else 0) + len(gr)
+    P = [cpage(_testa(g) + f'<h1>{e(g.get("titolo"))}<br><em>{e(g.get("titolo_evidenza"))}</em></h1><div class="hl">{_righe(g)}</div>'
+               f'<div class="foot"><div style="font-size:52px;font-weight:800;color:#F6C343">Scorri per vedere gli eventi {FRECCIA}</div>'
+               f'<div class="n">1/{N}</div></div>', rub, 's cover')]
+    n = 2
+    if ev:
+        fx = ''.join(f'<div class="f"><b>{a}</b><div>{e(ev.get(k))}</div></div>'
+                     for a, k in (('Quando', 'quando'), ('Orari', 'orari'), ('Dove', 'dove')) if ev.get(k))
+        deco = f'<div style="position:absolute;right:-60px;bottom:120px;opacity:.13">{pin(PIN.get(ev.get("cat"), PIN["cultura"]), 420)}</div>'
+        P.append(cpage(f'{deco}<div class="top">{catl(ev.get("cat"), ev.get("etichetta") or "In evidenza")}<span class="chip">{chip}</span></div>'
+                       f'<div class="mid"><h1 class="big">{e(ev.get("titolo"))}</h1><div class="sub big">{e(ev.get("sottotitolo"))}</div>'
+                       f'<div class="facts">{fx}</div><div class="src">{e(ev.get("info"))}</div></div>{foot(n, N)}', rub))
+        n += 1
+    for x in gr:
+        voci = x.get('voci', [])[:5]
+        it = ''.join(f'<div class="it">{pin(PIN.get(v.get("cat"), PIN["cultura"]), 30)}<div><div class="t">{e(v.get("titolo"))}</div>'
+                     f'<div class="d">{e(v.get("dettaglio"))}</div></div></div>' for v in voci)
+        small = '.it{padding:18px 0}.it .t{font-size:40px}.it .d{font-size:30px}' if len(voci) >= 5 else ''
+        P.append(cpage(f'<div class="top">{catl(x.get("cat"), x.get("etichetta"))}<span class="chip">{chip}</span></div>'
+                       f'<h1 style="font-size:84px">{e(x.get("titolo"))} <em>{e(x.get("titolo_evidenza"))}</em></h1><div class="list">{it}</div>'
+                       f'<div class="src">{e(x.get("info"))}</div>{foot(n, N)}', rub, extra=small))
+        n += 1
+    P.append(cpage(_testa(g) + f'<h1 style="font-size:104px">Tutti {e(g.get("cosa", "gli eventi"))}<br><em>sul sito</em></h1>'
+                   f'<div class="sub" style="font-size:44px;margin-top:36px">Orari, mappa e link agli organizzatori:<br><b style="color:#fff">{url}</b></div>'
+                   f'<div class="sub" style="font-size:40px;margin-top:64px;color:#FFF4E6"><b>Organizzi un evento?</b><br>Segnalalo: info@cosadovequando.it<br>'
+                   f'lo pubblichiamo gratis, citando chi lo organizza.</div><div class="foot"><div style="font-size:30px;font-weight:700">'
+                   f'Le informazioni vengono dagli organizzatori:<br>verifica sempre prima di partire.</div><div class="n">{N}/{N}</div></div>', rub, 's cover'))
+    return P
+
+
+def carosello_storia(g, territorio):
+    url = URL.get(territorio, URL['trentino'])
+    return cpage(_testa(g) + f'<h1>{e(g.get("titolo"))}<br><em>{e(g.get("titolo_evidenza"))}</em></h1><div class="hl">{_righe(g)}</div>'
+                 f'<div class="sub" style="margin-top:70px;font-size:46px;font-weight:800;color:#F6C343">Gli eventi nel post sulla pagina</div>'
+                 f'<div class="sub" style="font-size:38px">Tutti gli eventi su {url}</div>',
+                 g.get('rubrica', 'teatro'), 's cover', 1920, '.s{padding:150px 72px 600px}')
+
+
 # ---------------------------------------------------------------- rendering
 def screenshot(pagine, altezza, uscite):
     from playwright.sync_api import sync_playwright
@@ -205,8 +310,20 @@ def genera(voce, cartella):
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', pngs[0], '-q:v', '3', copertina], check=True)
         return [out, copertina]
     storia = fmt == 'storia'
+    if fmt == 'carosello':
+        pagine = carosello_pagine(g, voce.get('territorio'))
+        outs = [os.path.join(cartella, f'{vid}-{i:02d}.png') for i in range(1, len(pagine) + 1)]
+        screenshot(pagine, 1350, outs)
+        jpgs = []
+        for o in outs:
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', o, '-q:v', '2', o[:-4] + '.jpg'], check=True)
+            jpgs.append(o[:-4] + '.jpg')
+        return outs + jpgs
     out = os.path.join(cartella, f'{vid}.png')
-    screenshot([html_post(g, storia)], 1920 if storia else 1350, [out])
+    if storia and g.get('tipo') == 'carosello':
+        screenshot([carosello_storia(g, voce.get('territorio'))], 1920, [out])
+    else:
+        screenshot([html_post(g, storia)], 1920 if storia else 1350, [out])
     jpg = out[:-4] + '.jpg'  # Instagram accetta solo JPEG per le foto
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', out, '-q:v', '2', jpg], check=True)
     return [out, jpg]
