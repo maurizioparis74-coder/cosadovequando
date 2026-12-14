@@ -185,7 +185,8 @@ h1 em{font-style:normal;color:#C8452A}
 """
 TEMA = {'teatro': ('#1F4E8C', '#EEF3FA', '#D6E0EF', '#E3ECF8'), 'concerti': ('#5B3A9E', '#F4F0FA', '#E1D8F0', '#ECE4F8'),
         'famiglie': ('#2C7A57', '#EEF6F1', '#D3E6DA', '#DDF0E4'), 'mercatini': ('#8E2338', '#FBF1EF', '#EED7D6', '#F8E1E1'),
-        'mostre': ('#B5762A', '#FBF4EA', '#EBDCC4', '#F3E3C8')}
+        'mostre': ('#B5762A', '#FBF4EA', '#EBDCC4', '#F3E3C8'),
+        'natale': ('#A31F2E', '#FBF0EE', '#EFD3CF', '#F6DEDA')}
 FRECCIA = '→'
 
 
