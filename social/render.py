@@ -124,7 +124,7 @@ def reel_pagine(g, territorio):
     pages = [rpage(photo(sfondo(g.get('sfondo')), gr) + f'''<div class="brand"><span class="badge">{LOGO}</span><span class="wm">cosadove<span>quando</span></span></div>
 <div style="margin-top:auto"><div class="chip" style="color:#2A1712;background:#F6C343">{e(g.get("periodo"))}</div>
 <h1 style="font-size:150px;margin-top:40px">La settimana<br><span style="color:#F6C343">{e(prov)}</span></h1>
-<div class="where" style="font-size:52px;margin-top:44px">Un'idea per ogni giorno,<br><b style="color:#F6C343">da lunedì a domenica</b></div></div>
+<div class="where" style="font-size:52px;margin-top:44px">Un'idea per ogni giorno,<br><b style="color:#F6C343">per i prossimi sette giorni</b></div></div>
 <div class="foot" style="bottom:-140px;left:0;right:0"><span>Scorri i giorni →</span><span>{url}</span></div></div>''', '#C8452A')]
     giorni = g.get('giorni', [])[:7]
     for i, d in enumerate(giorni):
