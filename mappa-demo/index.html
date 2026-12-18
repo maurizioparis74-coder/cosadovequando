@@ -146,6 +146,7 @@ Promise.all([
   }));
   $('stato').textContent = EV.length + ' eventi in calendario. Cerca una città o un indirizzo' + (matchMedia('(pointer:coarse)').matches ? ', oppure usa la tua posizione.' : '.');
   disegna();
+  if (EV.length) map.fitBounds(L.latLngBounds(EV.map(e => [e.lat, e.lon])), {padding:[30,30]});
 });
 
 // --- periodo
