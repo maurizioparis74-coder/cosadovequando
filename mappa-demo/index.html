@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mappa eventi · CosaDoveQuando (demo)</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+:root{
+  --corallo:#C8452A; --corallo-scuro:#A8371F; --crema:#FFF4E6; --bg:#FFFAF3; --card:#FFFFFF; --fg:#2A1712;
+  --muted:#7A5C52; --line:#EEDFD0; --chip:#F7E9DA;
+  --sagre:#C98A0C; --cultura:#3B6FB6; --concerti:#7A4BC9; --natura:#3E8A6E; --benessere:#12707A; --corsi:#B23A72;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#1D1210; --card:#2A1B17; --fg:#FFF4E6; --muted:#C9AFA4; --line:#3D2A24; --chip:#3A2721;
+  --sagre:#F0B53A; --cultura:#7FA6E0; --concerti:#B394EA; --natura:#6FC2A0; --benessere:#5FB8C0; --corsi:#E68BB5; --corallo-scuro:#E07A60; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+[hidden]{display:none!important}
+header{background:var(--corallo);color:var(--crema);padding:14px max(16px,env(safe-area-inset-left)) 14px}
+header .eyebrow{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#FFE1C7}
+header h1{font-family:var(--display);font-weight:800;font-size:clamp(24px,5vw,34px);line-height:1.05;margin:2px 0 0}
+header .demo{display:inline-block;margin-left:8px;font-size:12px;font-family:var(--body);font-weight:700;background:#FFF4E6;color:var(--corallo);border-radius:99px;padding:2px 8px;vertical-align:middle}
+.bar{background:var(--card);border-bottom:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cerca{display:flex;flex:1 1 320px;gap:6px;position:relative}
+.cerca input{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg)}
+button,select{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:10px 12px;cursor:pointer}
+button.primary{background:var(--corallo);color:#fff;border-color:var(--corallo);font-weight:700}
+#gps{display:none}
+@media (pointer:coarse){#gps{display:inline-flex;align-items:center;gap:6px}}
+.sugg{position:absolute;top:100%;left:0;right:0;z-index:1000;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:4px;box-shadow:0 6px 20px rgba(0,0,0,.12);overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:10px 12px;border-bottom:1px solid var(--line)}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover,.sugg button:focus{background:var(--chip)}
+.filtri{display:flex;gap:8px;flex-wrap:wrap}
+.stato{width:100%;font-size:14px;color:var(--muted);margin:0}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);height:calc(100vh - 170px);min-height:480px}
+#mappa{height:100%;z-index:0}
+#lista{overflow:auto;padding:12px;border-left:1px solid var(--line)}
+@media (max-width:820px){
+  main{grid-template-columns:1fr;height:auto}
+  #mappa{height:48vh}
+  #lista{border-left:0;border-top:1px solid var(--line)}
+}
+.vuoto{color:var(--muted);padding:24px 8px;text-align:center}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.ev:hover,.ev.att{border-color:var(--corallo)}
+.ev h3{font-size:16px;margin:0 0 4px;line-height:1.3}
+.ev .meta{font-size:14px;color:var(--muted)}
+.ev .cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;margin-bottom:4px}
+.ev .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ev .km{float:right;font-size:13px;font-weight:700;color:var(--corallo-scuro);margin-left:8px}
+.ev a{color:var(--corallo-scuro)}
+.gruppo{font-family:var(--display);font-weight:700;font-size:14px;color:var(--muted);margin:14px 2px 8px;text-transform:uppercase;letter-spacing:.06em}
+.leaflet-popup-content{font-family:var(--body);font-size:14px;line-height:1.4;max-height:240px;overflow:auto}
+.leaflet-popup-content b{display:block}
+.leaflet-popup-content .p{margin-bottom:8px}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--corallo);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.pin span{transform:rotate(45deg);color:#fff;font:700 12px var(--body)}
+.io{width:18px;height:18px;border-radius:50%;background:#2F6FE4;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,111,228,.25)}
+footer{font-size:12px;color:var(--muted);padding:8px max(16px,env(safe-area-inset-left)) 16px}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Cosa · Dove · Quando</div>
+  <h1>Eventi intorno a te <span class="demo">demo</span></h1>
+</header>
+
+<div class="bar">
+  <form class="cerca" id="f" autocomplete="off" role="search">
+    <input id="q" type="search" placeholder="Città o indirizzo, es. Rovereto o Piazza dei Signori, Treviso" aria-label="Città o indirizzo">
+    <button class="primary" type="submit">Cerca</button>
+    <div class="sugg" id="sugg" hidden></div>
+  </form>
+  <button id="gps" type="button" aria-label="Usa la mia posizione">📍 Vicino a me</button>
+  <div class="filtri">
+    <select id="raggio" aria-label="Distanza">
+      <option value="5">entro 5 km</option>
+      <option value="10">entro 10 km</option>
+      <option value="25" selected>entro 25 km</option>
+      <option value="50">entro 50 km</option>
+    </select>
+    <select id="quando" aria-label="Quando">
+      <option value="oggi">oggi</option>
+      <option value="weekend">questo weekend</option>
+      <option value="7" selected>prossimi 7 giorni</option>
+      <option value="30">prossimi 30 giorni</option>
+    </select>
+  </div>
+  <p class="stato" id="stato" aria-live="polite">Carico gli eventi…</p>
+</div>
+
+<main>
+  <div id="mappa" role="region" aria-label="Mappa degli eventi"></div>
+  <section id="lista" aria-label="Eventi trovati"></section>
+</main>
+<footer>Pagina di prova, non ancora pubblica. Mappa © OpenStreetMap contributors · ricerca indirizzi: Nominatim (OpenStreetMap). La tua posizione resta nel browser: non la salviamo.</footer>
+
+<script src="leaflet/leaflet.js"></script>
+<script>
+const FEEDS = [
+  'https://script.google.com/macros/s/AKfycbxEksOq1c2qYgumxE-w7qQR-7aNdT56V29dovnlKqs7h3BnMgxw0MspzhJagWXKqGoTFA/exec',
+  'https://script.google.com/macros/s/AKfycbxEksOq1c2qYgumxE-w7qQR-7aNdT56V29dovnlKqs7h3BnMgxw0MspzhJagWXKqGoTFA/exec?t=treviso'
+];
+const CAT = {sagre:['Sagre e feste','--sagre'],cultura:['Cultura e mostre','--cultura'],concerti:['Concerti e serate','--concerti'],
+  natura:['Natura e aria aperta','--natura'],benessere:['Benessere','--benessere'],corsi:['Corsi e workshop','--corsi']};
+const CATKEY = {'sagre e feste':'sagre','cultura e mostre':'cultura','concerti e serate':'concerti','natura e sport':'natura','natura e aria aperta':'natura',
+  'benessere e corsi':'benessere','eventi benessere':'benessere','benessere':'benessere','corsi e workshop':'corsi','corsi':'corsi'};
+const $ = id => document.getElementById(id);
+const fmt = new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:'short'});
+const d = s => { const [y,m,g] = String(s).split('-').map(Number); return new Date(y, m-1, g, 12); };
+const oggi = (()=>{ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12); })();
+const add = (x,n) => { const y = new Date(x); y.setDate(y.getDate()+n); return y; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function km(a,b){const R=6371,k=Math.PI/180,dl=(b.lat-a.lat)*k,dn=(b.lon-a.lon)*k;
+  const h=Math.sin(dl/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+
+// --- mappa
+const map = L.map('mappa', {zoomControl:true}).setView([46.0, 11.6], 8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const strato = L.layerGroup().addTo(map);
+let cerchio = null, ioMarker = null;
+
+let EV = [], COORD = {}, centro = null, nomeCentro = '';
+
+// --- dati: due feed + coordinate dei luoghi
+Promise.all([
+  ...FEEDS.map(u => fetch(u).then(r => r.ok ? r.json() : {eventi:[]}).catch(() => ({eventi:[]}))),
+  fetch('coordinate.json?v=' + Date.now()).then(r => r.json()).catch(() => ({}))
+]).then(res => {
+  COORD = res.pop();
+  const visti = new Set();
+  res.forEach(j => (j.eventi || []).forEach(x => {
+    if (visti.has(x.id)) return; visti.add(x.id);
+    const p = COORD['L|' + (x.luogo||'') + '|' + (x.comune||'')] || COORD['C|' + (x.comune||'')];
+    if (!p) return;
+    EV.push({id:x.id, t:x.titolo, c:CATKEY[(x.categoria||'').toLowerCase()]||'cultura', l:x.luogo||'', co:x.comune||'',
+      s:d(x.inizio), e:d(x.fine||x.inizio), o:x.orari||'', n:x.nota||'',
+      u:((x.link||'').match(/https?:\/\/[^\s·]+/)||[''])[0], lat:p[0], lon:p[1]});
+  }));
+  $('stato').textContent = EV.length + ' eventi in calendario. Cerca una città o un indirizzo' + (matchMedia('(pointer:coarse)').matches ? ', oppure usa la tua posizione.' : '.');
+  disegna();
+});
+
+// --- periodo
+function periodo(){
+  const v = $('quando').value;
+  if (v === 'oggi') return [oggi, oggi];
+  if (v === 'weekend') { const g = oggi.getDay();
+    if (g === 0) return [oggi, oggi];
+    if (g === 6) return [oggi, add(oggi, 1)];
+    const sab = add(oggi, 6 - g); return [sab, add(sab, 1)]; }
+  return [oggi, add(oggi, +v - 1)];
+}
+
+// --- disegno di mappa e lista
+function disegna(){
+  strato.clearLayers();
+  const [a, b] = periodo();
+  const r = +$('raggio').value;
+  let lista = EV.filter(e => e.e >= a && e.s <= b);
+  if (centro) lista = lista.map(e => ({...e, dist: km(centro, e)})).filter(e => e.dist <= r).sort((x,y) => x.dist - y.dist || x.s - y.s);
+  else lista.sort((x,y) => x.s - y.s);
+
+  // un segnaposto per luogo, con il numero di eventi
+  const gruppi = new Map();
+  lista.forEach(e => { const k = e.lat.toFixed(4) + ',' + e.lon.toFixed(4); if (!gruppi.has(k)) gruppi.set(k, []); gruppi.get(k).push(e); });
+  gruppi.forEach(g => {
+    const e0 = g[0];
+    const icon = L.divIcon({className:'', html:'<div class="pin"><span>' + g.length + '</span></div>', iconSize:[30,30], iconAnchor:[15,30], popupAnchor:[0,-28]});
+    const m = L.marker([e0.lat, e0.lon], {icon, title: e0.l + ' · ' + e0.co}).addTo(strato);
+    m.bindPopup('<div class="p"><b>' + esc(e0.l || e0.co) + '</b>' + esc(e0.co) + '</div>' +
+      g.map(e => '<div class="p"><b>' + esc(e.t) + '</b>' + esc(quando(e)) + (e.o ? ' · ' + esc(e.o) : '') + '</div>').join(''));
+    g.forEach(e => e.marker = m);
+  });
+
+  const el = $('lista');
+  if (!centro) {
+    el.innerHTML = '<p class="vuoto">Scrivi una città o un indirizzo per vedere gli eventi intorno' +
+      (matchMedia('(pointer:coarse)').matches ? ', oppure tocca «📍 Vicino a me».' : '.') + '<br>Sulla mappa ci sono tutti gli eventi del periodo.</p>';
+  } else if (!lista.length) {
+    el.innerHTML = '<p class="vuoto">Nessun evento entro ' + r + ' km da ' + esc(nomeCentro) + ' in questo periodo.<br>Prova ad allargare la distanza o il periodo.</p>';
+  } else {
+    el.innerHTML = '<div class="gruppo">' + lista.length + ' eventi entro ' + r + ' km da ' + esc(nomeCentro) + '</div>' +
+      lista.map((e,i) => {
+        const c = CAT[e.c] || CAT.cultura;
+        return '<article class="ev" data-i="' + i + '" tabindex="0">' +
+          '<span class="km">' + (e.dist < 1 ? '< 1 km' : e.dist.toFixed(e.dist < 10 ? 1 : 0).replace('.', ',') + ' km') + '</span>' +
+          '<div class="cat" style="color:var(' + c[1] + ')"><span class="dot" style="background:var(' + c[1] + ')"></span>' + c[0] + '</div>' +
+          '<h3>' + esc(e.t) + '</h3>' +
+          '<div class="meta">' + esc(quando(e)) + (e.o ? ' · ' + esc(e.o) : '') + '<br>' + esc([e.l, e.co].filter(Boolean).join(', ')) + '</div>' +
+          (e.n ? '<div class="meta">' + esc(e.n) + '</div>' : '') +
+          (e.u ? '<div class="meta"><a href="' + esc(e.u) + '" target="_blank" rel="noopener">Info</a> · ' : '<div class="meta">') +
+          '<a href="https://www.google.com/maps/dir/?api=1&destination=' + e.lat + ',' + e.lon + '" target="_blank" rel="noopener">Indicazioni</a></div>' +
+          '</article>';
+      }).join('');
+    el.querySelectorAll('.ev').forEach(card => {
+      const e = lista[+card.dataset.i];
+      const apri = () => { map.setView([e.lat, e.lon], Math.max(map.getZoom(), 14)); e.marker.openPopup();
+        el.querySelectorAll('.ev.att').forEach(x => x.classList.remove('att')); card.classList.add('att');
+        if (matchMedia('(max-width:820px)').matches) $('mappa').scrollIntoView({behavior:'smooth'}); };
+      card.addEventListener('click', ev => { if (!ev.target.closest('a')) apri(); });
+      card.addEventListener('keydown', ev => { if (ev.key === 'Enter') apri(); });
+    });
+  }
+
+  if (cerchio) { map.removeLayer(cerchio); cerchio = null; }
+  if (centro) {
+    cerchio = L.circle([centro.lat, centro.lon], {radius: r * 1000, color:'#C8452A', weight:2, fillOpacity:.06}).addTo(map);
+  }
+}
+function quando(e){ return +e.s === +e.e ? fmt.format(e.s) : 'dal ' + fmt.format(e.s) + ' al ' + fmt.format(e.e); }
+
+function imposta(lat, lon, nome, mio){
+  centro = {lat, lon}; nomeCentro = nome;
+  if (ioMarker) map.removeLayer(ioMarker);
+  ioMarker = L.marker([lat, lon], {icon: L.divIcon({className:'', html:'<div class="io"></div>', iconSize:[18,18], iconAnchor:[9,9]}),
+    title: mio ? 'La tua posizione' : nome, zIndexOffset: 1000}).addTo(map);
+  disegna();
+  map.fitBounds(cerchio.getBounds(), {padding:[20,20]});
+  $('stato').textContent = (mio ? 'Eventi intorno alla tua posizione' : 'Eventi intorno a ' + nome) + '.';
+}
+
+// --- ricerca di città e indirizzi (Nominatim, OpenStreetMap)
+let timer = null, ctrl = null;
+async function geocodifica(q, n){
+  if (ctrl) ctrl.abort(); ctrl = new AbortController();
+  const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=it&accept-language=it&limit=' + n +
+    '&viewbox=10.3,46.6,13.2,45.2&q=' + encodeURIComponent(q);
+  const r = await fetch(u, {signal: ctrl.signal});
+  return r.ok ? r.json() : [];
+}
+function nomeBreve(x){ return x.display_name.split(', ').slice(0, 3).join(', '); }
+$('q').addEventListener('input', () => {
+  clearTimeout(timer);
+  const q = $('q').value.trim();
+  if (q.length < 3) { $('sugg').hidden = true; return; }
+  timer = setTimeout(async () => {
+    try {
+      const res = await geocodifica(q, 5);
+      const s = $('sugg');
+      if (!res.length) { s.hidden = true; return; }
+      s.innerHTML = res.map((x,i) => '<button type="button" data-i="' + i + '">' + esc(nomeBreve(x)) + '</button>').join('');
+      s.hidden = false;
+      s.querySelectorAll('button').forEach(b => b.onclick = () => {
+        const x = res[+b.dataset.i]; s.hidden = true; $('q').value = nomeBreve(x);
+        imposta(+x.lat, +x.lon, nomeBreve(x), false);
+      });
+    } catch (e) {}
+  }, 1100);  // Nominatim chiede al massimo una richiesta al secondo
+});
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault(); clearTimeout(timer); $('sugg').hidden = true;
+  const q = $('q').value.trim(); if (!q) return;
+  $('stato').textContent = 'Cerco «' + q + '»…';
+  try {
+    const res = await geocodifica(q, 1);
+    if (!res.length) { $('stato').textContent = 'Non trovo «' + q + '». Prova con città e via, per esempio «Via Belenzani, Trento».'; return; }
+    imposta(+res[0].lat, +res[0].lon, nomeBreve(res[0]), false);
+  } catch (e) { $('stato').textContent = 'La ricerca non risponde, riprova tra poco.'; }
+});
+document.addEventListener('click', ev => { if (!ev.target.closest('.cerca')) $('sugg').hidden = true; });
+
+// --- posizione del telefono
+$('gps').addEventListener('click', () => {
+  if (!navigator.geolocation) { $('stato').textContent = 'Questo browser non dà la posizione: scrivi una città o un indirizzo.'; return; }
+  $('stato').textContent = 'Cerco la tua posizione…';
+  navigator.geolocation.getCurrentPosition(
+    p => imposta(p.coords.latitude, p.coords.longitude, 'te', true),
+    err => { $('stato').textContent = err.code === 1 ? 'Posizione non concessa: scrivi una città o un indirizzo.' : 'Non riesco a trovare la posizione: scrivi una città o un indirizzo.'; },
+    {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+});
+
+$('raggio').addEventListener('change', () => { disegna(); if (cerchio) map.fitBounds(cerchio.getBounds(), {padding:[20,20]}); });
+$('quando').addEventListener('change', disegna);
+</script>
+</body>
+</html>
