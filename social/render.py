@@ -309,6 +309,9 @@ def genera(voce, cartella):
     """voce: {id, territorio, formato ('post'|'storia'|'reel'), grafica:{...}} → elenco dei file creati"""
     os.makedirs(cartella, exist_ok=True)
     g, vid, fmt = voce['grafica'], voce['id'], voce['formato']
+    if fmt == 'reel' and g.get('tipo') == 'evento_mappa':
+        import reel_mappa  # reel «L'evento della settimana» con la mappa animata
+        return reel_mappa.genera(voce, cartella)
     if fmt == 'reel':
         pagine = reel_pagine(g, voce.get('territorio'))
         with tempfile.TemporaryDirectory() as tmp:
