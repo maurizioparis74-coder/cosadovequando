@@ -169,7 +169,8 @@ def genera(voce, cartella):
             pg.screenshot(path=copertina, type='jpeg', quality=90)
             b.close()
         wav = os.path.join(tmp, 'm.wav')
-        subprocess.run([sys.executable, os.path.join(render.SOC, 'musica.py'), wav, f'{DUR:.1f}', str(sum(map(ord, vid)) % 97)], check=True)
+        subprocess.run([sys.executable, os.path.join(render.SOC, 'musica_stili.py'), wav, f'{DUR:.1f}', str(sum(map(ord, vid)) % 97),
+                        voce['grafica'].get('musica', 'marimba')], check=True)  # marimba: scelta di Maurizio il 21/12
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(tmp, 'f%04d.jpg'), '-i', wav,
                         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
                         '-shortest', '-movflags', '+faststart', out], check=True)
