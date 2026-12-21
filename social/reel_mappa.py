@@ -148,7 +148,8 @@ setT(0);
 
 def genera(voce, cartella):
     os.makedirs(cartella, exist_ok=True)
-    vid, territorio = voce['id'], voce.get('territorio') or 'trentino'
+    vid = voce['id']
+    territorio = voce['grafica'].get('territorio') or voce.get('territorio') or voce.get('pagina') or 'trentino'
     h = pagina(voce['grafica'], territorio)
     out = os.path.join(cartella, f'{vid}.mp4')
     copertina = os.path.join(cartella, f'{vid}-copertina.jpg')
