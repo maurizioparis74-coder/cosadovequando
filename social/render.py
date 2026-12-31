@@ -23,7 +23,8 @@ COL = {'teatro': ('#1F4E8C', '#D9E6F7'), 'concerti': ('#5B3A9E', '#E6DDF7'), 'ba
        'libri': ('#12707A', '#D3EEF0')}
 LAB = {'teatro': 'Teatro', 'concerti': 'Concerti', 'bambini': 'Con i bambini', 'sagre': 'Sagre e feste',
        'cultura': 'Cultura', 'natura': 'Natura', 'libri': 'Libri'}
-URL = {'trentino': 'cosadovequando.it/trentino', 'treviso': 'cosadovequando.it/treviso'}
+URL = {'trentino': 'cosadovequando.it/trentino', 'treviso': 'cosadovequando.it/treviso', 'venezia': 'cosadovequando.it/venezia'}
+PROV = {'trentino': 'in Trentino', 'treviso': 'a Treviso', 'venezia': 'a Venezia'}
 
 e = lambda s: html.escape(str(s or ''), quote=False)
 
@@ -118,7 +119,7 @@ def photo(img, grad):
 
 def reel_pagine(g, territorio):
     url = URL.get(territorio, URL['trentino'])
-    prov = g.get('provincia') or ('in Trentino' if territorio == 'trentino' else 'a Treviso')
+    prov = g.get('provincia') or PROV.get(territorio, 'in Trentino')
     small = LOGO.replace('class="logo"', 'class="logo" style="width:72px;height:62px"')
     gr = 'linear-gradient(180deg,rgba(42,23,18,.55) 0%,rgba(42,23,18,.25) 30%,rgba(200,69,42,.85) 62%,#C8452A 100%)'
     pages = [rpage(photo(sfondo(g.get('sfondo')), gr) + f'''<div class="brand"><span class="badge">{LOGO}</span><span class="wm">cosadove<span>quando</span></span></div>
