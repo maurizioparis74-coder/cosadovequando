@@ -66,7 +66,7 @@ svg.m{{position:absolute;left:0;top:0;width:1080px;height:1920px}}
 .card{{position:absolute;left:64px;right:64px;top:820px;background:#FFF4E6;border-radius:44px;padding:56px 60px}}
 .cat{{font-size:30px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:{col}}}
 .card .t{{font-size:84px;font-weight:800;line-height:.98;letter-spacing:-.03em;color:#2A1712;margin-top:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
-.card .x{{font-size:40px;line-height:1.3;color:#5C4A44;margin-top:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.card .x{{font-size:40px;line-height:1.3;color:#5C4A44;margin-top:22px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 .card .f{{margin-top:34px;padding-top:30px;border-top:3px solid #EBDCC8;font-size:44px;line-height:1.35;font-weight:700;color:#2A1712}}
 .cta{{position:absolute;left:80px;right:80px;bottom:110px;display:flex;flex-direction:column;gap:18px}}
 .cta .a{{font-size:72px;font-weight:800;line-height:1.02;color:#FFF4E6}}
