@@ -74,6 +74,29 @@ def overlay(variante, img, storia):
             f'rgba(0,0,0,.05) 40%,rgba(200,69,42,0) 70%,#C8452A 100%)}}.s>*{{z-index:1}}.s h1{{margin-top:{mt}px!important;text-shadow:0 4px 24px rgba(0,0,0,.45)}}')
 
 
+# Colori di base a rotazione (1/1/2027, Maurizio: «troppo mattone»): il corallo resta ma non e' piu' l'unico.
+PALETTE = ['#C8452A', '#1F4E8C', '#5B3A9E', '#12707A', '#8E2338', '#1F3A6E', '#9A5B1E']
+
+
+def colore_base(g):
+    c = (g or {}).get('colore')
+    if c and str(c).startswith('#') and len(str(c)) == 7:
+        return c
+    chiave = str((g or {}).get('chip') or (g or {}).get('periodo') or '').lower()
+    giorni = ['luned', 'marted', 'mercoled', 'gioved', 'venerd', 'sabato', 'domenica']
+    for i, gg in enumerate(giorni):  # un colore per giorno della settimana
+        if gg in chiave:
+            return ['#1F4E8C', '#5B3A9E', '#12707A', '#C8452A', '#8E2338', '#9A5B1E', '#1F3A6E'][i]
+    import re as _re
+    n = _re.findall(r'\d+', chiave)
+    return PALETTE[int(n[0]) % len(PALETTE)] if n else PALETTE[0]
+
+
+def ricolora(css, c):
+    r, g_, b = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+    return css.replace('#C8452A', c).replace('rgba(200,69,42,', 'rgba(%d,%d,%d,' % (r, g_, b))
+
+
 def html_post(g, storia=False):
     """g: chip, titolo, titolo_evidenza, sottotitolo, eventi[{cat,titolo,dettaglio}], info, cta, sfondo, variante"""
     items = ''.join(f'<div class="it">{pin(PIN.get(x.get("cat"), PIN["cultura"]))}<div><div class="t">{e(x.get("titolo"))}</div>'
@@ -83,7 +106,7 @@ def html_post(g, storia=False):
     if storia:  # fascia libera al centro (dove Business Suite mette l'adesivo link), eventi sotto
         extra += ('.s{height:1920px;padding-bottom:200px}.basso{position:absolute;left:72px;right:72px;top:1090px;'
                   'display:flex;flex-direction:column}.basso .list{margin-top:0}.basso .foot{margin-top:18px;padding-top:18px}')
-    css = CSS_POST + overlay(g.get('variante', 'C'), sfondo(g.get('sfondo')), storia) + extra
+    css = ricolora(CSS_POST + overlay(g.get('variante', 'C'), sfondo(g.get('sfondo')), storia) + extra + '.it svg{filter:drop-shadow(0 0 4px rgba(255,244,230,.85))}', colore_base(g))
     return f'''<!doctype html><html lang="it"><head><meta charset="utf-8"><style>{css}</style></head><body><div class="s">
 <div class="top"><div style="display:flex;align-items:center"><span class="badge">{LOGO}</span><span class="wm">cosadove<span>quando</span></span></div><span class="chip">{e(g.get("chip"))}</span></div>
 <h1>{e(g.get("titolo"))}<br><em>{e(g.get("titolo_evidenza"))}</em></h1>
@@ -121,12 +144,13 @@ def reel_pagine(g, territorio):
     url = URL.get(territorio, URL['trentino'])
     prov = g.get('provincia') or PROV.get(territorio, 'in Trentino')
     small = LOGO.replace('class="logo"', 'class="logo" style="width:72px;height:62px"')
-    gr = 'linear-gradient(180deg,rgba(42,23,18,.55) 0%,rgba(42,23,18,.25) 30%,rgba(200,69,42,.85) 62%,#C8452A 100%)'
+    cb = colore_base(g)
+    gr = ricolora('linear-gradient(180deg,rgba(42,23,18,.55) 0%,rgba(42,23,18,.25) 30%,rgba(200,69,42,.85) 62%,#C8452A 100%)', cb)
     pages = [rpage(photo(sfondo(g.get('sfondo')), gr) + f'''<div class="brand"><span class="badge">{LOGO}</span><span class="wm">cosadove<span>quando</span></span></div>
 <div style="margin-top:auto"><div class="chip" style="color:#2A1712;background:#F6C343">{e(g.get("periodo"))}</div>
 <h1 style="font-size:150px;margin-top:40px">La settimana<br><span style="color:#F6C343">{e(prov)}</span></h1>
 <div class="where" style="font-size:52px;margin-top:44px">Un'idea per ogni giorno,<br><b style="color:#F6C343">per i prossimi sette giorni</b></div></div>
-<div class="foot" style="bottom:-140px;left:0;right:0"><span>Scorri i giorni →</span><span>{url}</span></div></div>''', '#C8452A')]
+<div class="foot" style="bottom:-140px;left:0;right:0"><span>Scorri i giorni →</span><span>{url}</span></div></div>''', cb)]
     giorni = g.get('giorni', [])[:7]
     for i, d in enumerate(giorni):
         cat = d.get('cat') if d.get('cat') in COL else 'cultura'
